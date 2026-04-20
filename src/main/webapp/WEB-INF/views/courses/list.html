@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quan Ly Khoa Hoc</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1>Quan Ly Khoa Hoc</h1>
+
+    <div th:if="${successMessage}" class="success-message" th:text="${successMessage}"></div>
+
+    <div class="header">
+        <div class="search-box">
+            <form class="search-form" th:action="@{/courses/search}" method="get">
+                <input class="search-input" type="text" name="keyword" th:value="${keyword}"
+                       placeholder="Tim theo ten khoa hoc hoac giang vien">
+                <button type="submit" class="btn btn-search">Tim</button>
+                <a class="btn btn-reset" th:if="${keyword != null and !#strings.isEmpty(keyword)}" th:href="@{/courses}">Xoa loc</a>
+            </form>
+        </div>
+        <a class="btn btn-primary" th:href="@{/courses/create}">Them Khoa Hoc Moi</a>
+    </div>
+
+    <div th:if="${keyword != null and !#strings.isEmpty(keyword)}" class="search-info">
+        <p>Ket qua tim kiem cho: "<strong th:text="${keyword}"></strong>"</p>
+    </div>
+
+    <div th:if="${isEmpty}" class="empty-state">
+        <p th:if="${keyword != null and !#strings.isEmpty(keyword)}">
+            Khong tim thay khoa hoc nao phu hop voi tu khoa "<strong th:text="${keyword}"></strong>"
+        </p>
+        <p th:unless="${keyword != null and !#strings.isEmpty(keyword)}">
+            Chua co khoa hoc nao. Hay them khoa hoc dau tien.
+        </p>
+    </div>
+
+    <div th:unless="${isEmpty}">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ten Khoa Hoc</th>
+                <th>Giang Vien</th>
+                <th>Thoi Luong</th>
+                <th>Anh</th>
+                <th>Thao Tac</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="course : ${courses}">
+                <td th:text="${course.id}">1</td>
+                <td th:text="${course.courseName}">Course name</td>
+                <td th:text="${course.instructor}">Instructor</td>
+                <td th:text="${course.duration}">0</td>
+                <td th:text="${course.thumbnail} ?: 'Khong co'">Khong co</td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-warning" th:href="@{/courses/edit/{id}(id=${course.id})}">Sua</a>
+                        <button type="button"
+                                class="btn btn-danger"
+                                th:attr="data-course-id=${course.id},data-course-name=${course.courseName}"
+                                onclick="openDeleteModal(this.dataset.courseId, this.dataset.courseName)">
+                            Xoa
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDeleteModal()">&times;</span>
+        <h2>Xac Nhan Xoa</h2>
+        <p>Ban co chac chan muon xoa khoa hoc "<span id="courseName"></span>"?</p>
+        <div class="modal-buttons">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Huy</button>
+            <form id="deleteForm" method="post" th:attr="data-base-action=@{/courses/delete/}">
+                <button type="submit" class="btn btn-danger">Xoa</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDeleteModal(courseId, courseName) {
+        const deleteForm = document.getElementById("deleteForm");
+        document.getElementById("deleteModal").style.display = "block";
+        document.getElementById("courseName").textContent = courseName;
+        deleteForm.action = deleteForm.dataset.baseAction + courseId;
+    }
+
+    function closeDeleteModal() {
+        document.getElementById("deleteModal").style.display = "none";
+    }
+
+    window.onclick = function (event) {
+        const modal = document.getElementById("deleteModal");
+        if (event.target === modal) {
+            closeDeleteModal();
+        }
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${isEdit ? 'Chinh Sua Khoa Hoc' : 'Them Moi Khoa Hoc'}">Course Form</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}">
+</head>
+<body>
+<div class="container">
+    <h1 th:text="${isEdit ? 'Chinh Sua Khoa Hoc' : 'Them Moi Khoa Hoc'}">Course Form</h1>
+
+    <form th:action="@{/courses/save}" method="post" th:object="${course}">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('courseName')} ? 'has-error' : ''">
+            <label for="courseName">Ten Khoa Hoc <span class="required">*</span></label>
+            <input id="courseName" type="text" th:field="*{courseName}" placeholder="Nhap ten khoa hoc">
+            <span class="error-message" th:each="error : ${#fields.errors('courseName')}" th:text="${error}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('instructor')} ? 'has-error' : ''">
+            <label for="instructor">Giang Vien <span class="required">*</span></label>
+            <input id="instructor" type="text" th:field="*{instructor}" placeholder="Nhap ten giang vien">
+            <span class="error-message" th:each="error : ${#fields.errors('instructor')}" th:text="${error}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('duration')} ? 'has-error' : ''">
+            <label for="duration">Thoi Luong (gio) <span class="required">*</span></label>
+            <input id="duration" type="number" th:field="*{duration}" placeholder="Nhap thoi luong khoa hoc">
+            <span class="error-message" th:each="error : ${#fields.errors('duration')}" th:text="${error}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="thumbnail">Anh Dai Dien</label>
+            <input id="thumbnail" type="text" th:field="*{thumbnail}" placeholder="Nhap ten file anh, vi du course.png">
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary" th:text="${isEdit ? 'Cap Nhat' : 'Them Moi'}">Save</button>
+            <a class="btn btn-secondary" th:href="@{/courses}">Quay Lai</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
